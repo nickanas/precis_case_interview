@@ -20,6 +20,7 @@ and deepen my understanding of concepts I was less familiar with.
 
 ## Conversation Transcript (Used Ctr+A to copy all chatlogs)
 **User**
+
 You are helping me complete a data science case interview for a digital marketing agency in. 
 
 ## Context A Scandinavian fashion brand ran a geo-lift experiment called "Drive to Store" to test whether additional online ad spend drives incremental in-store revenue across Swedish cities. 
@@ -32,7 +33,7 @@ You are helping me complete a data science case interview for a digital marketin
 Please help me continue the analysis step by step, explaining your reasoning as we go. I am an MSc Applied Data Science student so I understand technical concepts but I am not yet familiar with causal inference methods like DiD and Synthetic Control — please explain them clearly as we work through them.
 
 **Claude**
-Show more
+
 Apr 2
 Great, Nickanas! This is a solid geo-lift experiment setup — exactly the kind of causal inference problem that comes up in digital marketing. Let me help you work through this systematically.
 
@@ -71,9 +72,11 @@ ROI / iROAS calculation — the business bottom line
 Do you have the datasets ready to upload, or should we start by setting up the analysis framework in code first? If you have the CSVs, go ahead and upload them and we'll jump straight into exploration.
 
 **User**
+
 I want to actualyl create a notebook with python code for and not receive everything from you. Give me a guide step by step how to do that
 
 **Claude**
+
 Apr 2
 You're right — you should be building this yourself. Let me give you a roadmap of what to do at each step, so you can write the code and learn the methods as you go. I'll explain the what and why, and you write the how.
 
@@ -126,13 +129,16 @@ For your notebook structure, I'd suggest one notebook with clear markdown header
 When you get stuck or want me to check your work on a specific step, just share your code and I'll review it. Should we start with Step 1?
 
 **User**
+
 ok can I give you what I have untill now?
 
 **Claude**
+
 Apr 2
 Yes, go ahead and share what you've got so far — paste the code or upload the notebook and I'll review it.
 
 **User**
+
 1775151807822_image.png
 import pandas as pd
 import numpy as np
@@ -241,6 +247,7 @@ plt.show()
 Show more
 
 **Claude**
+
 Apr 2
 Good start! You've got the basics covered — loading, inspecting, type conversion, group assignment, and a first visualization. Here's my feedback and what to do next.
 
@@ -270,6 +277,7 @@ This is where you'll discover the campaign structure I outlined in the guide —
 Once you've mapped out the campaigns, come back and show me what you found. The spend data is where the most important insights are hiding.
 
 **User**
+
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -341,6 +349,7 @@ print(drive_to_store.groupby('week').agg({
 Now I was considering merging and examining all together?
 
 **Claude**
+
 Show more
 Apr 2
 Good progress! You've found the key facts — Drive to Store only runs in treatment cities, and you can see its weekly spend. Before merging though, there are a few more things to investigate in the spend data that will be critical for your analysis.
@@ -358,9 +367,11 @@ Fourth, check whether the always-on campaigns (Brand Search, Generic Search) sta
 Then we can talk about how to merge. The merge itself needs thought because revenue is at the city-day level but spend is at the city-day-campaign-adset level, so you'll need to aggregate spend to city-day first. Go ahead and run those four checks and share what you find.
 
 **User**
+
 I am not sure how this impacts me that I care about Drive to Store campaign, if the mid season has over spend?
 
 **Claude**
+
 Apr 2
 Great question — this is actually the core insight of the whole case. Let me explain.
 
@@ -381,6 +392,7 @@ You have a few options. The cleanest is to run your DiD on weeks 27–30 only (b
 Does that make sense? Go run those spend checks and see the Malmö numbers for yourself — it'll click when you see the data.
 
 **User**
+
 drive_to_store = spend_df[spend_df['campaign']=='Drive to Store']
 print(drive_to_store.groupby('week').agg({
     'spend_sek':'sum'
@@ -465,6 +477,7 @@ why is generic searck empy?
 Show more
 
 **Claude**
+
 Apr 2
 You have a typo — look at your filter:
 
@@ -487,12 +500,14 @@ print(f"Number of cities: {mid_season_sale['city'].nunique()}")
 Compare that list against your 20 cities — is anyone missing?
 
 **User**
+
 precis_case_interview.ipynb
 ipynb
 
 this is what i have done by now
 
 **Claude**
+
 Apr 2
 
 Read the full notebook contents
@@ -529,9 +544,11 @@ Optionally add a second vertical line at week 31 (Mid-Season Sale start)
 This is the chart that tells your whole story visually. Give it a try and show me what you get.
 
 **User**
+
 How can I add those in my code?
 
 **Claude**
+
 10:47 AM
 You already found the zero-revenue days in Cell 11. Now you just need to quantify the impact. Add these calculations after that cell:
 
@@ -579,9 +596,11 @@ print(f"Increase: {((malmo_during_sale / malmo_pre_sale) - 1) * 100:.0f}%")
 print(f"Estimated revenue lost (10 days): {uppsala_baseline * 10:,.0f} SEK")
 
 **User**
+
 Why do we do that since it is in baseline and the 10 days are in week test
 
 **Claude**
+
 10:54 AM
 You're right to question that. We use the baseline average as a proxy for what Uppsala would have earned during those 10 days if the store had been open. Since we don't know the "true" test-period revenue for a closed store, the baseline daily average is our best estimate of the missing revenue.
 
@@ -612,10 +631,12 @@ print(f"Uppsala avg daily revenue (test, pre-closure): {uppsala_test_without_clo
 print(f"Estimated revenue lost (10 days): {uppsala_test_without_closure * 10:,.0f} SEK")
 
 **User**
+
 what about this?
 Show more
 
 **Claude**
+
 11:05 AM
 That works well — arguably better than my version since it uses all the non-zero test-period days (both before and after the closure), giving you a larger sample. The logic is sound: "what did Uppsala earn on days it was actually open during the test period?"
 
@@ -626,10 +647,12 @@ python
 Either way the numbers will be nearly identical. Go with yours — it's clean and defensible. Add a markdown cell explaining your reasoning, then move on to the Malmö quantification and the parallel trends plot.
 
 **User**
+
 Ad spend during Uppsala closure: 122,191 SEK
 Uppsala avg daily revenue (test, pre-closure): 107,625 SEK Estimated revenue lost (10 days): 1,076,248 SEK
 
 **Claude**
+
 11:07 AM
 Those numbers tell a clear story: 1.08M SEK of revenue lost from the treatment group due to a store closure that has nothing to do with the DtS campaign, plus 122k SEK of ad spend completely wasted on a closed store.
 
@@ -659,6 +682,7 @@ Ad spend during Uppsala closure for Drive to Store: 27,470 SEK
 Ad spend during Uppsala closure: 122190.65 SEK
 
 **Claude**
+
 11:21 AM
 Yes, this is great — you're breaking it down nicely. The 27k wasted on DtS specifically is a useful number, but the 122k total wasted is also worth showing because all ad spend was pointless during a store closure in a "Drive to Store" context.
 
@@ -667,9 +691,11 @@ Good thinking to separate DtS spend from total spend. In your presentation you c
 Now do the Malmö quantification and then the parallel trends plot. You're building a solid evidence base — just keep moving forward.
 
 **User**
+
 Now do the Malmö quantification remind me again
 
 **Claude**
+
 11:23 AM
 You want to show that Malmö (control city) got a huge boost from the Mid-Season Sale that inflated the control group's revenue. Calculate:
 
@@ -696,9 +722,11 @@ mid_season_sale.groupby(['city', 'group'])['spend_sek'].sum().sort_values(ascend
 The point you're building: Malmö received ~5× more sale spend than any other city, its revenue roughly doubled, and since it's a control city, this makes the control group look artificially strong during the test period.
 
 **User**
+
 Malmö avg daily revenue pre-sale: 138,263 SEK Malmö avg daily revenue during sale: 303,442 SEK Increase: 119%
 
 **Claude**
+
 12:09 PM
 That's a massive number — Malmö's revenue more than doubled during the sale period. And this is a control city, so all that extra revenue makes the control group look better, which makes the DtS treatment look worse by comparison.
 
@@ -712,16 +740,20 @@ Kungsbacka: excluded from Mid-Season Sale entirely (minor, but worth noting)
 Now build the parallel trends plot — this is your most important visualization. It will show everything at once: the pre-treatment parallel movement, the divergence after week 27, the control group surge at week 31 when the sale kicks in, and the treatment dip at week 32 from Uppsala. Give it a try.
 
 **User**
+
 ok
 
 **Claude**
+
 12:21 PM
 Go for it — weekly average revenue per city, one line for treatment, one for control, vertical line at week 27. Show me what you get.
 
 **User**
+
 weekly_average_rev = df.groupby(['week','city','group']).agg({'revenue_sek':'mean'})
 
 **Claude**
+
 12:33 PM
 Close, but you want to aggregate differently. You need the weekly total per city first (sum the daily revenue within each week), then average across cities within each group. Also use revenue_df not df (your merge was broken, remember):
 
@@ -743,6 +775,7 @@ cntrl = weekly_group[weekly_group['group'] == 'control']
 trt = weekly_group[weekly_group['group'] == 'treatment']
 
 **User**
+
 fig,ax = plt.subplots(figsize=(8,4))
 
 line1 = ax.plot(trt, weekly_group['revenue_sek'])
@@ -750,6 +783,7 @@ line1 = ax.plot(trt, weekly_group['revenue_sek'])
 cant something like this work?
 
 **Claude**
+
 12:37 PM
 You're on the right track but the filtering is a bit off. When you plot, you need to specify x and y explicitly from each filtered dataframe:
 
@@ -767,9 +801,11 @@ plt.show()
 Try that and show me the result.
 
 **User**
+
 1775213014439_image.png
 
 **Claude**
+
 12:43 PM
 This is excellent — you can already see the whole story in one chart. Let me walk you through what to point out:
 
@@ -788,11 +824,13 @@ Two things to improve on this chart for your presentation: add a second vertical
 Now you're ready for the DiD analysis. Do you want to start with the simple 2×2 calculation, or jump straight to the regression version?
 
 **User**
+
 1775213376952_image.png
 How does that look. 
 be as explainable as you can possible
 
 **Claude**
+
 12:49 PM
 That chart looks great — it tells the whole story visually. You can clearly see the parallel movement pre-treatment, and then the chaos after week 31.
 
@@ -842,10 +880,12 @@ print(f"Control after:    {control_after:,.0f}")
 print(f"\nDiD estimate:     {did:,.0f} SEK per city per day")
 
 **User**
+
 but that includes all the campaigns right?
 Treatment before: 94,862 Treatment after:  95,912 Control before:   80,243 Control after:    86,101  DiD estimate:     -4,808 SEK per city per day
 
 **Claude**
+
 1:04 PM
 Right on both counts.
 
@@ -890,11 +930,13 @@ print(f"\nClean DiD estimate: {did_clean:,.0f} SEK per city per day")
 Compare this number to the naive -4,808. The difference is the story of your entire presentation.
 
 **User**
+
 week city 32 Uppsala 7 33 Uppsala 3 dtype: int64 date city region revenue_sek transactions week group period 4317 2025-08-04 Uppsala Uppsala 0.00 0 32 treatment test 4337 2025-08-05 Uppsala Uppsala 0.00 0 32 treatment test 4357 2025-08-06 Uppsala Uppsala 0.00 0 32 treatment te
 
 pasted
 
 **Claude**
+
 1:06 PM
 There it is — that's the key result of your whole analysis.
 
@@ -907,9 +949,11 @@ The sign flipped from negative to positive just by removing the two confounders.
 Now let's calculate the iROAS (incremental Return on Ad Spend) from the clean estimate. This is the business metric that tells stakeholders whether the campaign was worth the money:
 
 **User**
+
 Estimated incremental revenue: 471,079 SEK DtS spend (weeks 27-30, excl Uppsala): 515,114 SEK iROAS: 0.91
 
 **Claude**
+
 1:08 PM
 So the iROAS is 0.91 — meaning for every 1 SEK spent on DtS, the brand got back 0.91 SEK in incremental in-store revenue. That's below breakeven but it's close, and importantly it's a very different story from "the campaign had a negative effect."
 
@@ -961,9 +1005,11 @@ For the marketing manager, say something like: "The initial analysis suggested t
 That's an honest, data-driven answer that doesn't oversell or undersell. Now run the regression to get the confidence interval — that will tell you whether 0.91 is significantly different from 1.0 or not.
 
 **User**
+
 help me with the regression
 
 **Claude**
+
 1:11 PM
 The regression DiD does the same thing as your simple calculation, but gives you standard errors, p-values, and confidence intervals. Here's what each variable means:
 
@@ -990,9 +1036,11 @@ The treat_post coefficient should be close to your 1,869 number. Look at three t
 Run it and show me the summary table.
 
 **User**
+
 what a bout  a t-test?
 
 **Claude**
+
 1:13 PM
 Good question. A t-test and a DiD regression answer different questions:
 
@@ -1029,11 +1077,13 @@ But I'd recommend running the regression first — it's the standard approach fo
 
 **User**
 
+
 OLS Regression Results                             ============================================================================== Dep. Variable:            revenue_sek   R-squared:                       0.024 Model:                            OLS   Adj. R-squared:                  0.024 Method:                 Least Squares   F-statistic:                     32.71 Date:                Fri, 03 Apr 2026   Prob (F-statistic):           7.10e-21 Time:                        13:18:25   Log-Likelihood:                -47992. No. Observations:                3952   AIC:                         9.599e+04 Df Residuals:                    3948   BIC:                         9.602e+04 Df Model:                           3                                          Covariance Type:            nonrobust                                          ==============================================================================                  coef    std err          t      P>|t|      [0.025      0.975] ------------------------------------------------------------------------------ Intercept   8.024e+04   1072.133     74.844      0.000    7.81e+04    8.23e+04 treat       1.307e+04   1557.773      8.393      0.000       1e+04    1.61e+04 post       -8636.7254   2922.141     -2.956      0.003   -1.44e+04   -2907.678 treat_post  1869.3613   4245.773      0.440      0.660   -6454.752    1.02e+04 ============================================================================== Omnibus:                     1855.116   Durbin-Watson:                   2.103 Prob(Omnibus):                  0.000   Jarque-Bera (JB):             8533.182 Skew:                           2.323   Prob(JB):                         0.00 Kurtosis:                       8.499   Cond. No.                         7.66 ==============================================================================  Notes: [1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
 
 Show more
 
 **Claude**
+
 1:18 PM
 Here's how to read this:
 
@@ -1058,9 +1108,11 @@ print(model_fe.summary())
 Notice that treat drops out because the city dummies already capture it. Try this and see if the p-value improves.
 
 **User**
+
 ok and what would you suggest ?
 
-**Claude
+**Claude**
+
 1:25 PM
 Run the city fixed effects model — it's a one-line change and it should meaningfully reduce your standard errors. The reason is that right now, most of the variance in your data comes from Göteborg being 3× bigger than Trollhättan. City fixed effects absorb those level differences, leaving less noise for the model to deal with.
 
@@ -1076,12 +1128,14 @@ This progression tells a compelling story: "the initial result was wrong because
 Run the city fixed effects model and share the output. Then we can talk about structuring your slides.
 
 **User**
+
 precis_case_interview.ipynb
 ipynb
 
 Would this be enought to submit?
 
 **Claude**
+
 4:20 PM
 
 Read the full notebook to assess completeness
@@ -1108,9 +1162,11 @@ A spend breakdown chart showing Malmö's disproportionate Mid-Season Sale spend
 Do you want to clean up and add the missing pieces yourself, or should I help with any specific part?
 
 **User**
+
 Of course it needs polishing but over i mean does it answer the task?
 
 **Claude**
+
 4:25 PM
 Yes, it answers the task. Let me check against the three assignment requirements:
 
@@ -1125,6 +1181,7 @@ So the analysis is complete — the notebook answers the question. What remains 
 Do you want to start on the slides next?
 
 **User**
+
 no
 
 
